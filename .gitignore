@@ -1,0 +1,25 @@
+# Dependencias
+node_modules/
+target/
+build/
+dist/
+*.class
+
+# Entornos
+.env
+.env.local
+*.log
+
+# IDEs
+.idea/
+.vscode/
+*.iml
+
+# Sistema operativo
+.DS_Store
+Thumbs.db
+
+# Reportes de pruebas / cobertura
+coverage/
+*.lcov
+test-results/
