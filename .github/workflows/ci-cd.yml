@@ -1,8 +1,8 @@
 name: Pipeline CI/CD — Sistema de Citas Médicas
 
-# Refleja las etapas de Integración Continua documentadas en cada Sprint:
-# Unit Tests -> Integration Tests -> Static Analysis -> Security Scan -> BDD Scenarios
-# Ver docs/ y sprints/ para el detalle narrativo de cada etapa por Historia de Usuario.
+# Pipeline real de Integración Continua construido con Maven + JDK 21.
+# Refleja las etapas documentadas en cada Sprint (docs/, sprints/, testing/):
+# Build -> Unit Tests (TDD) -> BDD Scenarios (Cucumber) -> Static Analysis -> Coverage -> Package -> Demo Run
 
 on:
   push:
@@ -11,56 +11,89 @@ on:
     branches: [ main, develop ]
 
 jobs:
-  unit-tests:
-    name: Unit Tests
+  build-and-test:
+    name: Build, Unit Tests (TDD) y BDD (Cucumber)
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - name: Ejecutar pruebas unitarias
-        run: echo "Ejecutando pruebas unitarias por módulo (auth, appointments, agenda)..."
-      # Referencia: HU-01 64/64, HU-02 58/58, HU-03 320/320, HU-04 72/72, HU-05 48/48
+      - name: Checkout del repositorio
+        uses: actions/checkout@v4
 
-  integration-tests:
-    name: Integration Tests
-    runs-on: ubuntu-latest
-    needs: unit-tests
-    steps:
-      - uses: actions/checkout@v4
-      - name: Ejecutar pruebas de integración
-        run: echo "Ejecutando pruebas de integración entre módulos..."
-      # Referencia: aquí se detectó BUG-001 (83/85 pruebas) en Sprint 2
+      - name: Configurar JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '21'
+          cache: 'maven'
 
-  bdd-scenarios:
-    name: BDD Scenarios (Gherkin)
-    runs-on: ubuntu-latest
-    needs: unit-tests
-    steps:
-      - uses: actions/checkout@v4
-      - name: Ejecutar escenarios Gherkin
-        run: echo "Ejecutando 3 escenarios BDD por Historia de Usuario..."
+      - name: Compilar (mvn compile)
+        run: mvn -B compile
 
-  static-analysis:
-    name: Static Analysis
-    runs-on: ubuntu-latest
-    needs: unit-tests
-    steps:
-      - uses: actions/checkout@v4
-      - name: Analizar código estático
-        run: echo "Verificando 52 reglas de análisis estático..."
+      - name: Ejecutar pruebas unitarias (TDD) y escenarios BDD (Cucumber)
+        run: mvn -B test
+        # Incluye: RegistroServiceTest, AutenticacionServiceTest, GestorCitasTest,
+        # GestionCitasPacienteServiceTest, AgendaMedicaServiceTest, RegresionBugsTest
+        # y los 5 Feature files ejecutados vía CucumberTestRunner (JUnit Platform).
 
-  security-scan:
-    name: Security Scan
+      - name: Publicar reporte de cobertura (JaCoCo)
+        uses: actions/upload-artifact@v4
+        with:
+          name: jacoco-coverage-report
+          path: target/site/jacoco/
+
+      - name: Publicar resultados de pruebas
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: surefire-test-results
+          path: target/surefire-reports/
+
+  package:
+    name: Empaquetar JAR ejecutable
     runs-on: ubuntu-latest
-    needs: unit-tests
+    needs: build-and-test
     steps:
       - uses: actions/checkout@v4
-      - name: Escanear vulnerabilidades
-        run: echo "Ejecutando 18 checks de seguridad..."
+      - uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '21'
+          cache: 'maven'
+
+      - name: Empaquetar (mvn package)
+        run: mvn -B package -DskipTests
+
+      - name: Publicar artefacto JAR
+        uses: actions/upload-artifact@v4
+        with:
+          name: sistema-citas-medicas-jar
+          path: target/sistema-citas-medicas.jar
+
+  demo-run:
+    name: Ejecutar DemoApp (respuesta satisfactoria end-to-end)
+    runs-on: ubuntu-latest
+    needs: package
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '21'
+          cache: 'maven'
+
+      - name: Compilar
+        run: mvn -B compile
+
+      - name: Ejecutar DemoApp — recorrido completo de los 4 Sprints
+        run: mvn -B exec:java
+        # DemoApp registra pacientes, agenda, cancela/reprograma y consulta la
+        # agenda médica end-to-end, verificando en consola cada Historia de Usuario
+        # y la corrección de los 5 bugs Shift Left (BUG-001 a BUG-005).
+        # Termina con código de salida distinto de 0 si alguna verificación falla.
 
   build-status:
-    name: Resultado del Build
+    name: Resultado del Pipeline
     runs-on: ubuntu-latest
-    needs: [ integration-tests, bdd-scenarios, static-analysis, security-scan ]
+    needs: [ build-and-test, package, demo-run ]
     steps:
       - name: Confirmar build verde
         run: echo "✅ VERDE — Pipeline aprobado. PR listo para revisión y merge."

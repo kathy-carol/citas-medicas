@@ -7,6 +7,29 @@
 [![Historias](https://img.shields.io/badge/historias-5%2F5%20entregadas-blue)]()
 [![Bugs](https://img.shields.io/badge/bugs-5%20cerrados%20%7C%204%20en%20seguimiento-yellow)]()
 [![Cobertura](https://img.shields.io/badge/cobertura%20CI-95%25-success)]()
+[![Build](https://img.shields.io/badge/build-Maven%20%2B%20JDK%2021-orange)]()
+[![Tests](https://img.shields.io/badge/tests-JUnit5%20%2B%20Cucumber%20BDD-orange)]()
+
+## ▶️ Código fuente ejecutable
+
+Además de la documentación, este repositorio incluye una **implementación Java completa
+y ejecutable** de las 5 Historias de Usuario, con pruebas unitarias (TDD), escenarios BDD
+(Cucumber/Gherkin) y una aplicación de consola (`DemoApp`) que recorre los 4 Sprints de
+punta a punta e imprime un resumen ✅/❌ por cada criterio de aceptación y cada bug corregido.
+
+```bash
+# Compilar y ejecutar las pruebas unitarias (TDD) + escenarios BDD (Cucumber)
+mvn test
+
+# Ejecutar la aplicación de demostración end-to-end (Sprint 1 → Sprint 4)
+mvn compile exec:java
+
+# Generar el JAR ejecutable
+mvn package
+java -jar target/sistema-citas-medicas.jar
+```
+
+Ver el detalle completo de la implementación en [`docs/como-ejecutar.md`](docs/como-ejecutar.md).
 
 ## 📌 Sobre este proyecto
 
@@ -34,6 +57,26 @@ Mostrar la integración continua completa del proyecto: cómo cada Historia de U
 ```
 .
 ├── README.md                          ← Estás aquí
+├── pom.xml                            ← Proyecto Maven (Java 21)
+├── src/
+│   ├── main/java/com/citasmedicas/
+│   │   ├── dominio/                   ← Paciente, Medico, Cita, EstadoCita
+│   │   ├── excepciones/               ← Una excepción por regla de negocio violada
+│   │   ├── repositorio/               ← Repositorios en memoria (Paciente, Medico, Cita)
+│   │   ├── notificaciones/            ← NotificacionService (envío de correos simulado)
+│   │   ├── seguridad/                 ← PasswordEncoder, RelojSistema
+│   │   ├── eventos/                   ← Observer pattern: actualización en tiempo real (BUG-005)
+│   │   ├── sprint1/                   ← RegistroService (HU-01), AutenticacionService (HU-02)
+│   │   ├── sprint2/                   ← GestorCitas (HU-03)
+│   │   ├── sprint3/                   ← GestionCitasPacienteService (HU-04)
+│   │   ├── sprint4/                   ← AgendaMedicaService (HU-05)
+│   │   └── app/DemoApp.java           ← Punto de entrada ejecutable (recorrido completo)
+│   └── test/
+│       ├── java/com/citasmedicas/
+│       │   ├── sprint1/ sprint2/ sprint3/ sprint4/  ← Pruebas unitarias JUnit5 (TDD)
+│       │   ├── bugs/RegresionBugsTest.java          ← Regresión consolidada BUG-001..005
+│       │   └── bdd/                                  ← CucumberTestRunner + step definitions
+│       └── resources/features/        ← 5 archivos .feature (Gherkin) — uno por HU
 ├── docs/
 │   ├── glosario-principiantes.md      ← Glosario de términos (Scrum, Kanban, ATDD, BDD, TDD, CI/CD...)
 │   ├── product-backlog.md             ← Backlog priorizado y planificación de Sprints
