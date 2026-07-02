@@ -28,25 +28,15 @@ mvn compile exec:java
 mvn package
 java -jar target/sistema-citas-medicas.jar
 ```
-
 Ver el detalle completo de la implementación en [`docs/como-ejecutar.md`](docs/como-ejecutar.md).
 
 ## 📌 Sobre este proyecto
 
 Este repositorio documenta de forma **completa y trazable** el ciclo de vida del Sistema de Citas Médicas: desde el Product Backlog hasta el despliegue en producción, pasando por cada Sprint, cada Historia de Usuario, cada práctica de calidad (ATDD, BDD, TDD, Shift Left/Right) y cada movimiento de control de versiones (Git Flow, commits, ramas, tags).
 
-El contenido está consolidado a partir de 6 fuentes originales del proyecto:
-
-1. `Sistema_Citas_Medicas_SCRUM.docx`
-2. `Kanban_SistemaCitasMedicas.docx`
-3. `Kanban_SistemaCitasMedicas_Completo.xlsx`
-4. `SistemaCitasMedicas.xlsx` (TDD-BDD-ATDD)
-5. `Sistema_Citas_Medicas_Shift_Testing.xlsx`
-6. `SistemaCitasMedicas_GitVersionControl.xlsx`
-
 ### Objetivo
 
-Mostrar la integración continua completa del proyecto: cómo cada Historia de Usuario recorre el ciclo **análisis → desarrollo → pruebas → control de versiones → despliegue**, explicando en cada paso el **por qué** y el **para qué**.
+Mostrar la integración continua completa del proyecto: cómo cada Historia de Usuario recorre el ciclo **análisis → desarrollo → pruebas → control de versiones → despliegue**,
 
 > 🆕 **¿Sin experiencia previa en Scrum/Kanban/CI-CD?** Empieza por [`docs/glosario-principiantes.md`](docs/glosario-principiantes.md), donde se explica cada término técnico en lenguaje simple.
 
